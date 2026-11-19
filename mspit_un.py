@@ -445,32 +445,40 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
 #                    literal loop "for k, for k1 in [eps, min(B_q,K)]", i.e.
 #                    O(min(B_{1:q},K) * min(B_q,K)) per (v,q) -> O(nK^2).
 #                    Isolates the algorithmic gain from implementation gains.
+#   method='linear': pairs single-branch step, two-pointer branch merge in
+#                    O(LA+LB) for contiguous, non-decreasing finite tables.
 #   method='v1'    : the original implementation (_solve_mspit_unu_v1).
 #
-# Both v2 methods precompute subtree sizes once (O(n)), build g by prefix
+# All v2 methods precompute subtree sizes once (O(n)), build g by prefix
 # sums (O(sum beta)), and store an O(1) back-pointer per DP cell; the optimal
 # set is recovered by one top-down traceback (O(n)).  Values are exact-k,
 # identical to v1 cell by cell (ties may select a different optimal set).
 # ==========================================================================
 
-DEFAULT_METHOD = 'pairs'
+import os
+
+DEFAULT_METHOD = os.environ.get('MSPIT_METHOD', 'pairs')
+if DEFAULT_METHOD not in ('pairs', 'kk', 'linear'):
+    raise ValueError(f"invalid MSPIT_METHOD: {DEFAULT_METHOD!r}")
 
 
 def solve_mspit_unu(tree: Tree, K: int, return_tables=False, method=None):
     """Solve MSPIT-UNu. Returns (optimal_value, S) or (opt, S, tables).
 
-    method in {'pairs' (default, O(nK)), 'kk' (O(nK^2)), 'v1' (original)}.
+    method in {'pairs' (default, O(nK)), 'linear' (two-pointer merge),
+               'kk' (O(nK^2)), 'v1' (original)}.
     """
     if method is None:
         method = DEFAULT_METHOD
     if method == 'v1':
         return _solve_mspit_unu_v1(tree, K, return_tables)
-    if method not in ('pairs', 'kk'):
+    if method not in ('pairs', 'kk', 'linear'):
         raise ValueError(f"unknown method {method!r}")
-    return _solve_v2(tree, K, return_tables, pairs=(method == 'pairs'))
+    return _solve_v2(tree, K, return_tables, pairs=(method == 'pairs'),
+                     linear=(method == 'linear'))
 
 
-def _solve_v2(tree, K, return_tables, pairs, profile=False):
+def _solve_v2(tree, K, return_tables, pairs, profile=False, *, linear=False):
     INF = NEG_INF
     Kc = max(0, K)
     is_leaf = tree.is_leaf
@@ -526,7 +534,7 @@ def _solve_v2(tree, K, return_tables, pairs, profile=False):
             # ---- single branch: f(T^{q:q}_v, eps, k) ----
             for g, f, a, eps in ((g0, f0, a0, 0), (g1, f1, a1, 1)):
                 Lg = len(g)
-                if pairs:
+                if pairs or linear:
                     for k1 in range(eps, Lg):
                         gv = g[k1]
                         top = LQ - k1
@@ -561,7 +569,34 @@ def _solve_v2(tree, K, return_tables, pairs, profile=False):
                                           (f1, r1, n1, b1, 1)):
                     LA = len(A)
                     LB = len(Bt)
-                    if pairs:
+                    if linear:
+                        if (eps >= LA or eps >= LB or
+                                A[eps] == INF or Bt[eps] == INF):
+                            continue
+                        hiA, hiB = LA - 1, LB - 1
+                        while A[hiA] == INF:
+                            hiA -= 1
+                        while Bt[hiB] == INF:
+                            hiB -= 1
+                        i = j = kk = eps
+                        R[kk] = min(A[i], Bt[j])
+                        ar[kk] = i
+                        # A[i-1] <= Bt[j] and Bt[j-1] <= A[i] make
+                        # (i,j) optimal on its diagonal. Advance the smaller
+                        # side; a forced move at a cap preserves saturation.
+                        while kk + 1 < LR:
+                            can_i = i < hiA
+                            can_j = j < hiB
+                            if not can_i and not can_j:
+                                break
+                            if can_i and (not can_j or A[i] <= Bt[j]):
+                                i += 1
+                            else:
+                                j += 1
+                            kk += 1
+                            R[kk] = min(A[i], Bt[j])
+                            ar[kk] = i
+                    elif pairs:
                         for k1 in range(eps, LA):
                             x = A[k1]
                             if x == INF:
@@ -668,4 +703,5 @@ def root_profile(tree: Tree, K: int, method='pairs'):
     """Return [F(T_{v1}, k) for k = 0..min(K, B)] from ONE DP run.
     Valid because cell k of every table depends only on cells <= k, so the
     run with budget K contains the runs with every smaller budget."""
-    return _solve_v2(tree, K, False, pairs=(method == 'pairs'), profile=True)
+    return _solve_v2(tree, K, False, pairs=(method == 'pairs'), profile=True,
+                     linear=(method == 'linear'))

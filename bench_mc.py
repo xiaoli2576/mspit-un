@@ -28,7 +28,8 @@ import time
 
 from tree import Tree
 from experiments import random_tree
-from mspit_un import root_profile
+from mspit_un import DEFAULT_METHOD, root_profile
+from rerun_linear import benchmark_metadata, benchmark_options
 from mcspit_un import solve_mcspit_unu_oneshot, solve_mcspit_unu_doubling
 
 REPS = 5
@@ -87,17 +88,20 @@ FAMILIES = (
 
 
 def main():
+    args, output = benchmark_options(OUT)
+    metadata = benchmark_metadata(DEFAULT_METHOD, args.smoke)
+    reps = 1 if args.smoke else REPS
     rows = []
     for name, make, trials in FAMILIES:
-        for n in SIZES:
-            for r in range(trials):
+        for n in ((7,) if args.smoke else SIZES):
+            for r in range(1 if args.smoke else trials):
                 t = make(n, r)
-                prof = root_profile(t, t.n)
+                prof = root_profile(t, t.n, method=DEFAULT_METHOD)
                 F0, Fn = prof[0], prof[-1]
-                for alpha in ALPHAS:
+                for alpha in ((0.5, 1.0) if args.smoke else ALPHAS):
                     D = F0 + alpha * (Fn - F0)
-                    td, td_lo, td_hi, (kd, vd, Sd) = median_time(REPS, solve_mcspit_unu_doubling, t, D)
-                    to, to_lo, to_hi, (ko, vo, So) = median_time(REPS, solve_mcspit_unu_oneshot, t, D)
+                    td, td_lo, td_hi, (kd, vd, Sd) = median_time(reps, solve_mcspit_unu_doubling, t, D)
+                    to, to_lo, to_hi, (ko, vo, So) = median_time(reps, solve_mcspit_unu_oneshot, t, D)
                     assert kd == ko and abs(vd - vo) < 1e-9, (name, n, r, alpha, kd, ko)
                     S = set(Sd)
                     assert len(S) <= kd and all(not t.is_leaf[v] for v in S), (name, n, r, alpha)
@@ -109,13 +113,14 @@ def main():
                                  'doubling': {'median': td, 'min': td_lo, 'max': td_hi},
                                  'oneshot': {'median': to, 'min': to_lo, 'max': to_hi}})
                     log(f"{name} n={n} r={r} a={alpha}: K*={kd} doubling {td:.4f} oneshot {to:.4f}")
-    res = {'meta': {'date': '2026-10-17', 'reps': REPS, 'timing': 'median wall time, witness run included',
+    res = {'meta': {'date': '2026-10-17', 'reps': reps, 'timing': 'median wall time, witness run included',
                     'python': sys.version, 'platform': platform.platform(),
                     'processor': platform.processor()},
            'rows': rows}
-    with open(OUT, 'w') as f:
+    res['meta'].update(metadata)
+    with open(output, 'x' if args.output or args.tag or args.smoke else 'w') as f:
         json.dump(res, f, indent=1)
-    log('written', OUT)
+    log('written', output)
 
 
 if __name__ == '__main__':

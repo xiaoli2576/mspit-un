@@ -1,0 +1,236 @@
+PASS: values/profiles/cells/solutions on 416 cases; 0 mismatches; invariants on 66192 real tables
+PASS: brute force on 146 cases (n <= 12)
+PASS: default unchanged; Example 1 linear: value=13.0, S={0} (v1)
+sanity only: balanced, n=2047, K=614, pairs=0.047471s, linear=0.009630s
+sanity only: comb, n=2047, K=614, pairs=0.276637s, linear=0.226233s
+Results: 4/4 tests passed, 0 failed
+PASS: test_g_single_edge_chain
+PASS: test_g_two_edge_chain_ca_lower_dw
+PASS: test_g_two_edge_chain_ca_higher_dw
+PASS: test_path_tree_k0
+PASS: test_path_tree_k1
+PASS: test_star_tree_k1
+PASS: test_k_equals_n
+PASS: test_k_greater_than_n
+PASS: test_example1_k1
+PASS: test_example1_all_k
+PASS: test_random_trees_vs_brute_force (100 trials)
+PASS: test_mcspit_feasible
+PASS: test_mcspit_exact_match_plateau
+PASS: test_mcspit_d_zero
+PASS: test_mcspit_infeasible
+PASS: test_mcspit_vs_mspit
+
+Results: 16/16 tests passed, 0 failed
+validation {'trees': 300, 'node_cases': 2404, 'edge_cases': 2404, 'mc_cases': 1500}
+T1 n=50: avg 0.0002
+T1 n=100: avg 0.0004
+T1 n=200: avg 0.0009
+T1 n=500: avg 0.0026
+T1 n=1000: avg 0.0053
+T1 n=2000: avg 0.0139
+mc n=50 K*=[1, 2, 1] doubling 0.0003 oneshot 0.0003
+mc n=100 K*=[0, 1, 0] doubling 0.0004 oneshot 0.0005
+mc n=200 K*=[1, 1, 1] doubling 0.0009 oneshot 0.0014
+mc n=500 K*=[1, 1, 1] doubling 0.0021 oneshot 0.0038
+mc n=1000 K*=[1, 1, 1] doubling 0.0050 oneshot 0.0083
+mc n=2000 K*=[1, 2, 1] doubling 0.0118 oneshot 0.0188
+S Path n=100: 0.0000
+S Path n=200: 0.0000
+S Path n=500: 0.0001
+S Path n=1000: 0.0001
+S Path n=2000: 0.0003
+S Comb n=100: 0.0007
+S Comb n=200: 0.0022
+S Comb n=500: 0.0122
+S Comb n=1000: 0.0510
+S Comb n=2000: 0.2150
+S Layered 4-ary n=100: 0.0003
+S Layered 4-ary n=200: 0.0007
+S Layered 4-ary n=500: 0.0018
+S Layered 4-ary n=1000: 0.0040
+S Layered 4-ary n=2000: 0.0076
+edge Random K=10: lei 0.0032547000009799376 alg1 0.0048
+edge Random K=30: lei 0.014366100003826432 alg1 0.0063
+edge Random K=100: lei 0.10523770000145305 alg1 0.0083
+edge Random K=300: lei 0.8669803000084357 alg1 0.0120
+edge Comb K=10: lei 0.0028445000061765313 alg1 0.0054
+edge Comb K=30: lei 0.011982500000158325 alg1 0.0116
+edge Comb K=100: lei 0.11007289998815395 alg1 0.0317
+edge Comb K=300: lei 0.8331024999934016 alg1 0.0785
+written C:\Users\23857\VScode\MSPITUN\code\results\edge-bench-linear-20261112.json
+Random n=63 r=0 a=0.25: K*=1 doubling 0.0003 oneshot 0.0003
+Random n=63 r=0 a=0.5: K*=1 doubling 0.0003 oneshot 0.0003
+Random n=63 r=0 a=0.75: K*=1 doubling 0.0003 oneshot 0.0004
+Random n=63 r=0 a=1.0: K*=1 doubling 0.0002 oneshot 0.0003
+Random n=63 r=1 a=0.25: K*=1 doubling 0.0003 oneshot 0.0004
+Random n=63 r=1 a=0.5: K*=1 doubling 0.0003 oneshot 0.0004
+Random n=63 r=1 a=0.75: K*=1 doubling 0.0003 oneshot 0.0004
+Random n=63 r=1 a=1.0: K*=1 doubling 0.0003 oneshot 0.0004
+Random n=63 r=2 a=0.25: K*=1 doubling 0.0004 oneshot 0.0005
+Random n=63 r=2 a=0.5: K*=1 doubling 0.0004 oneshot 0.0007
+Random n=63 r=2 a=0.75: K*=2 doubling 0.0007 oneshot 0.0004
+Random n=63 r=2 a=1.0: K*=2 doubling 0.0004 oneshot 0.0004
+Random n=127 r=0 a=0.25: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=0 a=0.5: K*=2 doubling 0.0009 oneshot 0.0008
+Random n=127 r=0 a=0.75: K*=3 doubling 0.0013 oneshot 0.0009
+Random n=127 r=0 a=1.0: K*=3 doubling 0.0012 oneshot 0.0008
+Random n=127 r=1 a=0.25: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=1 a=0.5: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=1 a=0.75: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=1 a=1.0: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=2 a=0.25: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=2 a=0.5: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=2 a=0.75: K*=1 doubling 0.0005 oneshot 0.0008
+Random n=127 r=2 a=1.0: K*=2 doubling 0.0008 oneshot 0.0008
+Random n=255 r=0 a=0.25: K*=1 doubling 0.0013 oneshot 0.0019
+Random n=255 r=0 a=0.5: K*=1 doubling 0.0013 oneshot 0.0019
+Random n=255 r=0 a=0.75: K*=1 doubling 0.0013 oneshot 0.0019
+Random n=255 r=0 a=1.0: K*=1 doubling 0.0013 oneshot 0.0019
+Random n=255 r=1 a=0.25: K*=1 doubling 0.0013 oneshot 0.0020
+Random n=255 r=1 a=0.5: K*=1 doubling 0.0012 oneshot 0.0019
+Random n=255 r=1 a=0.75: K*=1 doubling 0.0011 oneshot 0.0018
+Random n=255 r=1 a=1.0: K*=1 doubling 0.0012 oneshot 0.0018
+Random n=255 r=2 a=0.25: K*=1 doubling 0.0011 oneshot 0.0018
+Random n=255 r=2 a=0.5: K*=1 doubling 0.0011 oneshot 0.0017
+Random n=255 r=2 a=0.75: K*=2 doubling 0.0018 oneshot 0.0018
+Random n=255 r=2 a=1.0: K*=2 doubling 0.0018 oneshot 0.0018
+Random n=511 r=0 a=0.25: K*=1 doubling 0.0024 oneshot 0.0037
+Random n=511 r=0 a=0.5: K*=1 doubling 0.0026 oneshot 0.0042
+Random n=511 r=0 a=0.75: K*=1 doubling 0.0026 oneshot 0.0041
+Random n=511 r=0 a=1.0: K*=1 doubling 0.0026 oneshot 0.0039
+Random n=511 r=1 a=0.25: K*=1 doubling 0.0023 oneshot 0.0045
+Random n=511 r=1 a=0.5: K*=1 doubling 0.0024 oneshot 0.0041
+Random n=511 r=1 a=0.75: K*=1 doubling 0.0023 oneshot 0.0040
+Random n=511 r=1 a=1.0: K*=3 doubling 0.0050 oneshot 0.0043
+Random n=511 r=2 a=0.25: K*=1 doubling 0.0024 oneshot 0.0038
+Random n=511 r=2 a=0.5: K*=1 doubling 0.0023 oneshot 0.0038
+Random n=511 r=2 a=0.75: K*=1 doubling 0.0023 oneshot 0.0039
+Random n=511 r=2 a=1.0: K*=1 doubling 0.0025 oneshot 0.0043
+Random n=1023 r=0 a=0.25: K*=1 doubling 0.0048 oneshot 0.0082
+Random n=1023 r=0 a=0.5: K*=1 doubling 0.0049 oneshot 0.0084
+Random n=1023 r=0 a=0.75: K*=2 doubling 0.0073 oneshot 0.0082
+Random n=1023 r=0 a=1.0: K*=3 doubling 0.0100 oneshot 0.0081
+Random n=1023 r=1 a=0.25: K*=1 doubling 0.0045 oneshot 0.0089
+Random n=1023 r=1 a=0.5: K*=1 doubling 0.0051 oneshot 0.0090
+Random n=1023 r=1 a=0.75: K*=2 doubling 0.0078 oneshot 0.0085
+Random n=1023 r=1 a=1.0: K*=3 doubling 0.0111 oneshot 0.0088
+Random n=1023 r=2 a=0.25: K*=1 doubling 0.0045 oneshot 0.0094
+Random n=1023 r=2 a=0.5: K*=1 doubling 0.0050 oneshot 0.0096
+Random n=1023 r=2 a=0.75: K*=1 doubling 0.0049 oneshot 0.0097
+Random n=1023 r=2 a=1.0: K*=1 doubling 0.0048 oneshot 0.0097
+Random n=2047 r=0 a=0.25: K*=1 doubling 0.0095 oneshot 0.0179
+Random n=2047 r=0 a=0.5: K*=2 doubling 0.0159 oneshot 0.0191
+Random n=2047 r=0 a=0.75: K*=2 doubling 0.0144 oneshot 0.0191
+Random n=2047 r=0 a=1.0: K*=2 doubling 0.0146 oneshot 0.0191
+Random n=2047 r=1 a=0.25: K*=0 doubling 0.0085 oneshot 0.0173
+Random n=2047 r=1 a=0.5: K*=0 doubling 0.0086 oneshot 0.0174
+Random n=2047 r=1 a=0.75: K*=0 doubling 0.0087 oneshot 0.0178
+Random n=2047 r=1 a=1.0: K*=0 doubling 0.0085 oneshot 0.0196
+Random n=2047 r=2 a=0.25: K*=1 doubling 0.0103 oneshot 0.0210
+Random n=2047 r=2 a=0.5: K*=1 doubling 0.0100 oneshot 0.0194
+Random n=2047 r=2 a=0.75: K*=2 doubling 0.0151 oneshot 0.0206
+Random n=2047 r=2 a=1.0: K*=2 doubling 0.0155 oneshot 0.0205
+Binary-rand n=63 r=0 a=0.25: K*=1 doubling 0.0003 oneshot 0.0004
+Binary-rand n=63 r=0 a=0.5: K*=1 doubling 0.0003 oneshot 0.0003
+Binary-rand n=63 r=0 a=0.75: K*=4 doubling 0.0006 oneshot 0.0003
+Binary-rand n=63 r=0 a=1.0: K*=9 doubling 0.0009 oneshot 0.0003
+Binary-rand n=63 r=1 a=0.25: K*=1 doubling 0.0003 oneshot 0.0004
+Binary-rand n=63 r=1 a=0.5: K*=4 doubling 0.0007 oneshot 0.0004
+Binary-rand n=63 r=1 a=0.75: K*=6 doubling 0.0008 oneshot 0.0004
+Binary-rand n=63 r=1 a=1.0: K*=9 doubling 0.0010 oneshot 0.0004
+Binary-rand n=63 r=2 a=0.25: K*=1 doubling 0.0003 oneshot 0.0004
+Binary-rand n=63 r=2 a=0.5: K*=3 doubling 0.0007 oneshot 0.0004
+Binary-rand n=63 r=2 a=0.75: K*=4 doubling 0.0007 oneshot 0.0004
+Binary-rand n=63 r=2 a=1.0: K*=8 doubling 0.0008 oneshot 0.0004
+Binary-rand n=127 r=0 a=0.25: K*=1 doubling 0.0007 oneshot 0.0008
+Binary-rand n=127 r=0 a=0.5: K*=4 doubling 0.0014 oneshot 0.0009
+Binary-rand n=127 r=0 a=0.75: K*=8 doubling 0.0019 oneshot 0.0009
+Binary-rand n=127 r=0 a=1.0: K*=13 doubling 0.0023 oneshot 0.0009
+Binary-rand n=127 r=1 a=0.25: K*=1 doubling 0.0007 oneshot 0.0008
+Binary-rand n=127 r=1 a=0.5: K*=2 doubling 0.0010 oneshot 0.0009
+Binary-rand n=127 r=1 a=0.75: K*=5 doubling 0.0021 oneshot 0.0009
+Binary-rand n=127 r=1 a=1.0: K*=8 doubling 0.0019 oneshot 0.0009
+Binary-rand n=127 r=2 a=0.25: K*=1 doubling 0.0007 oneshot 0.0008
+Binary-rand n=127 r=2 a=0.5: K*=2 doubling 0.0010 oneshot 0.0008
+Binary-rand n=127 r=2 a=0.75: K*=4 doubling 0.0014 oneshot 0.0009
+Binary-rand n=127 r=2 a=1.0: K*=7 doubling 0.0018 oneshot 0.0009
+Binary-rand n=255 r=0 a=0.25: K*=1 doubling 0.0014 oneshot 0.0017
+Binary-rand n=255 r=0 a=0.5: K*=4 doubling 0.0029 oneshot 0.0018
+Binary-rand n=255 r=0 a=0.75: K*=7 doubling 0.0037 oneshot 0.0019
+Binary-rand n=255 r=0 a=1.0: K*=11 doubling 0.0046 oneshot 0.0017
+Binary-rand n=255 r=1 a=0.25: K*=4 doubling 0.0029 oneshot 0.0019
+Binary-rand n=255 r=1 a=0.5: K*=6 doubling 0.0040 oneshot 0.0020
+Binary-rand n=255 r=1 a=0.75: K*=11 doubling 0.0049 oneshot 0.0018
+Binary-rand n=255 r=1 a=1.0: K*=18 doubling 0.0055 oneshot 0.0018
+Binary-rand n=255 r=2 a=0.25: K*=1 doubling 0.0014 oneshot 0.0018
+Binary-rand n=255 r=2 a=0.5: K*=2 doubling 0.0022 oneshot 0.0018
+Binary-rand n=255 r=2 a=0.75: K*=5 doubling 0.0038 oneshot 0.0018
+Binary-rand n=255 r=2 a=1.0: K*=11 doubling 0.0044 oneshot 0.0018
+Binary-rand n=511 r=0 a=0.25: K*=1 doubling 0.0026 oneshot 0.0035
+Binary-rand n=511 r=0 a=0.5: K*=4 doubling 0.0057 oneshot 0.0036
+Binary-rand n=511 r=0 a=0.75: K*=10 doubling 0.0089 oneshot 0.0036
+Binary-rand n=511 r=0 a=1.0: K*=32 doubling 0.0110 oneshot 0.0039
+Binary-rand n=511 r=1 a=0.25: K*=2 doubling 0.0042 oneshot 0.0037
+Binary-rand n=511 r=1 a=0.5: K*=5 doubling 0.0077 oneshot 0.0040
+Binary-rand n=511 r=1 a=0.75: K*=9 doubling 0.0097 oneshot 0.0040
+Binary-rand n=511 r=1 a=1.0: K*=21 doubling 0.0118 oneshot 0.0038
+Binary-rand n=511 r=2 a=0.25: K*=3 doubling 0.0057 oneshot 0.0035
+Binary-rand n=511 r=2 a=0.5: K*=6 doubling 0.0078 oneshot 0.0039
+Binary-rand n=511 r=2 a=0.75: K*=12 doubling 0.0096 oneshot 0.0041
+Binary-rand n=511 r=2 a=1.0: K*=22 doubling 0.0110 oneshot 0.0040
+Binary-rand n=1023 r=0 a=0.25: K*=1 doubling 0.0054 oneshot 0.0072
+Binary-rand n=1023 r=0 a=0.5: K*=3 doubling 0.0113 oneshot 0.0078
+Binary-rand n=1023 r=0 a=0.75: K*=5 doubling 0.0146 oneshot 0.0075
+Binary-rand n=1023 r=0 a=1.0: K*=12 doubling 0.0203 oneshot 0.0084
+Binary-rand n=1023 r=1 a=0.25: K*=2 doubling 0.0090 oneshot 0.0076
+Binary-rand n=1023 r=1 a=0.5: K*=6 doubling 0.0154 oneshot 0.0083
+Binary-rand n=1023 r=1 a=0.75: K*=10 doubling 0.0207 oneshot 0.0079
+Binary-rand n=1023 r=1 a=1.0: K*=22 doubling 0.0234 oneshot 0.0079
+Binary-rand n=1023 r=2 a=0.25: K*=3 doubling 0.0115 oneshot 0.0075
+Binary-rand n=1023 r=2 a=0.5: K*=6 doubling 0.0157 oneshot 0.0080
+Binary-rand n=1023 r=2 a=0.75: K*=16 doubling 0.0192 oneshot 0.0078
+Binary-rand n=1023 r=2 a=1.0: K*=33 doubling 0.0275 oneshot 0.0085
+Binary-rand n=2047 r=0 a=0.25: K*=2 doubling 0.0180 oneshot 0.0158
+Binary-rand n=2047 r=0 a=0.5: K*=5 doubling 0.0317 oneshot 0.0163
+Binary-rand n=2047 r=0 a=0.75: K*=12 doubling 0.0410 oneshot 0.0165
+Binary-rand n=2047 r=0 a=1.0: K*=25 doubling 0.0469 oneshot 0.0177
+Binary-rand n=2047 r=1 a=0.25: K*=2 doubling 0.0176 oneshot 0.0165
+Binary-rand n=2047 r=1 a=0.5: K*=6 doubling 0.0329 oneshot 0.0166
+Binary-rand n=2047 r=1 a=0.75: K*=13 doubling 0.0406 oneshot 0.0172
+Binary-rand n=2047 r=1 a=1.0: K*=30 doubling 0.0472 oneshot 0.0171
+Binary-rand n=2047 r=2 a=0.25: K*=2 doubling 0.0182 oneshot 0.0163
+Binary-rand n=2047 r=2 a=0.5: K*=5 doubling 0.0303 oneshot 0.0161
+Binary-rand n=2047 r=2 a=0.75: K*=13 doubling 0.0398 oneshot 0.0172
+Binary-rand n=2047 r=2 a=1.0: K*=37 doubling 0.0546 oneshot 0.0166
+Binary-unit n=63 r=0 a=0.25: K*=3 doubling 0.0007 oneshot 0.0004
+Binary-unit n=63 r=0 a=0.5: K*=7 doubling 0.0009 oneshot 0.0004
+Binary-unit n=63 r=0 a=0.75: K*=15 doubling 0.0011 oneshot 0.0004
+Binary-unit n=63 r=0 a=1.0: K*=31 doubling 0.0012 oneshot 0.0004
+Binary-unit n=127 r=0 a=0.25: K*=3 doubling 0.0015 oneshot 0.0009
+Binary-unit n=127 r=0 a=0.5: K*=7 doubling 0.0019 oneshot 0.0008
+Binary-unit n=127 r=0 a=0.75: K*=31 doubling 0.0025 oneshot 0.0008
+Binary-unit n=127 r=0 a=1.0: K*=63 doubling 0.0029 oneshot 0.0009
+Binary-unit n=255 r=0 a=0.25: K*=3 doubling 0.0030 oneshot 0.0018
+Binary-unit n=255 r=0 a=0.5: K*=15 doubling 0.0046 oneshot 0.0019
+Binary-unit n=255 r=0 a=0.75: K*=63 doubling 0.0065 oneshot 0.0017
+Binary-unit n=255 r=0 a=1.0: K*=127 doubling 0.0075 oneshot 0.0020
+Binary-unit n=511 r=0 a=0.25: K*=3 doubling 0.0058 oneshot 0.0037
+Binary-unit n=511 r=0 a=0.5: K*=15 doubling 0.0092 oneshot 0.0038
+Binary-unit n=511 r=0 a=0.75: K*=63 doubling 0.0122 oneshot 0.0039
+Binary-unit n=511 r=0 a=1.0: K*=255 doubling 0.0162 oneshot 0.0038
+Binary-unit n=1023 r=0 a=0.25: K*=7 doubling 0.0157 oneshot 0.0080
+Binary-unit n=1023 r=0 a=0.5: K*=31 doubling 0.0234 oneshot 0.0086
+Binary-unit n=1023 r=0 a=0.75: K*=127 doubling 0.0315 oneshot 0.0090
+Binary-unit n=1023 r=0 a=1.0: K*=511 doubling 0.0390 oneshot 0.0092
+Binary-unit n=2047 r=0 a=0.25: K*=7 doubling 0.0335 oneshot 0.0169
+Binary-unit n=2047 r=0 a=0.5: K*=31 doubling 0.0487 oneshot 0.0182
+Binary-unit n=2047 r=0 a=0.75: K*=255 doubling 0.0720 oneshot 0.0191
+Binary-unit n=2047 r=0 a=1.0: K*=1023 doubling 0.0927 oneshot 0.0198
+written C:\Users\23857\VScode\MSPITUN\code\results\mc-bench-linear-20261112.json
+PASS: 397 timing cells; exact values and cell keys matched
+Post-pass: 45 instance optima; pairs == linear
+C:\Users\23857\VScode\MSPITUN\code\results\edge-bench-linear-20261112.json
+C:\Users\23857\VScode\MSPITUN\code\results\mc-bench-linear-20261112.json
+C:\Users\23857\VScode\MSPITUN\code\results\rerun-linear-20261112-compare.md
+C:\Users\23857\VScode\MSPITUN\code\results\rerun-linear-20261112-optima.json

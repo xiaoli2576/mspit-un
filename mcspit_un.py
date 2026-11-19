@@ -14,7 +14,7 @@ Earlier binary-search solver (solve_mcspit_unu), kept for reference:
 Time complexity: O(n^3 log n).
 """
 
-from mspit_un import solve_mspit_unu
+from mspit_un import DEFAULT_METHOD, solve_mspit_unu
 from tree import Tree
 
 
@@ -73,7 +73,7 @@ def solve_mcspit_unu(tree: Tree, D: float):
     return k2, val, S
 
 
-def solve_mcspit_unu_oneshot(tree: Tree, D: float, method='pairs'):
+def solve_mcspit_unu_oneshot(tree: Tree, D: float, method=DEFAULT_METHOD):
     """MCSPIT-UNu from ONE DP run at K=n (root profile F(T,k), all k), plus
     one run at K* to recover a witness set.  Same output as solve_mcspit_unu.
     Infeasibility is rejected by an O(n) check first.
@@ -87,7 +87,7 @@ def solve_mcspit_unu_oneshot(tree: Tree, D: float, method='pairs'):
     return k_star, val, S
 
 
-def solve_mcspit_unu_doubling(tree: Tree, D: float, method='pairs'):
+def solve_mcspit_unu_doubling(tree: Tree, D: float, method=DEFAULT_METHOD):
     """MCSPIT-UNu by budget doubling: run the DP with K = 1, 2, 4, ... (capped
     at n) and stop at the first run whose root profile reaches D.  Same output
     as solve_mcspit_unu.  Time and space O(n max{K*,1}) when feasible; an

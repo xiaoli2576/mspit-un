@@ -27,7 +27,8 @@ from itertools import combinations
 
 from tree import Tree
 from brute import brute_force
-from mspit_un import solve_mspit_unu
+from mspit_un import DEFAULT_METHOD, solve_mspit_unu
+from rerun_linear import benchmark_metadata, benchmark_options
 from mcspit_un import solve_mcspit_unu_oneshot, solve_mcspit_unu_doubling
 from experiments import random_tree, comb_tree, path_tree, layered_tree
 
@@ -172,21 +173,23 @@ def validate(n_trees=300, seed=7):
     return cnt
 
 
-def edge_timing():
-    inst = [('Random', random_tree(1000, seed=42 + 1000 * 1000)),
-            ('Comb', comb_tree(1000))]
+def edge_timing(smoke=False):
+    n = 7 if smoke else 1000
+    reps = 1 if smoke else 3
+    inst = [('Random', random_tree(n, seed=42 + 1000 * n)),
+            ('Comb', comb_tree(n))]
     rows = []
     for name, t in inst:
         ts = subdivide(t)
         dead = False
-        for K in (10, 30, 100, 300):
+        for K in ((1,) if smoke else (10, 30, 100, 300)):
             r = {'family': name, 'n': t.n, 'K': K}
             if not dead:
-                r['lei'], v1 = best_of(3, lei_edge_dp, t, K)
+                r['lei'], v1 = best_of(reps, lei_edge_dp, t, K)
                 dead = r['lei'] > CAP / 3
             else:
                 v1 = None
-            r['alg1'], (v3, _) = best_of(3, solve_mspit_unu, ts, K)
+            r['alg1'], (v3, _) = best_of(reps, solve_mspit_unu, ts, K)
             assert v1 is None or abs(v1 - v3) < 1e-9
             r['val'] = v3
             rows.append(r)
@@ -194,11 +197,12 @@ def edge_timing():
     return rows
 
 
-def mc_timing():
+def mc_timing(smoke=False):
     rows = []
-    for n in (50, 100, 200, 500, 1000, 2000):
+    reps = 1 if smoke else 3
+    for n in ((5, 7) if smoke else (50, 100, 200, 500, 1000, 2000)):
         ts_d, ts_o, ks = [], [], []
-        for r in range(3):
+        for r in range(reps):
             t = random_tree(n, seed=42 + 1000 * n + r)
             Fn, _ = solve_mspit_unu(t, t.n)
             D = 0.7 * Fn
@@ -207,51 +211,56 @@ def mc_timing():
             assert out_d[0] == out_o[0]
             ts_d.append(dt_d); ts_o.append(dt_o); ks.append(out_d[0])
         rows.append({'n': n, 'Kstar': ks,
-                     'doubling': {'avg': sum(ts_d) / 3, 'min': min(ts_d), 'max': max(ts_d)},
-                     'oneshot': {'avg': sum(ts_o) / 3, 'min': min(ts_o), 'max': max(ts_o)}})
-        log(f"mc n={n} K*={ks} doubling {sum(ts_d)/3:.4f} oneshot {sum(ts_o)/3:.4f}")
+                     'doubling': {'avg': sum(ts_d) / reps, 'min': min(ts_d), 'max': max(ts_d)},
+                     'oneshot': {'avg': sum(ts_o) / reps, 'min': min(ts_o), 'max': max(ts_o)}})
+        log(f"mc n={n} K*={ks} doubling {sum(ts_d)/reps:.4f} oneshot {sum(ts_o)/reps:.4f}")
     return rows
 
 
-def t1_timing():
+def t1_timing(smoke=False):
     rows = []
-    for n in (50, 100, 200, 500, 1000, 2000):
+    reps = 1 if smoke else 5
+    for n in ((5, 7) if smoke else (50, 100, 200, 500, 1000, 2000)):
         K = math.ceil(0.3 * n)
-        ts = []
-        for r in range(5):
+        ts, values = [], []
+        for r in range(reps):
             t = random_tree(n, seed=42 + 1000 * n + r)
-            dt, _ = timed(solve_mspit_unu, t, K)
+            dt, (value, _) = timed(solve_mspit_unu, t, K)
             ts.append(dt)
-        rows.append({'n': n, 'K': K, 'avg': sum(ts) / 5, 'min': min(ts), 'max': max(ts)})
-        log(f"T1 n={n}: avg {sum(ts)/5:.4f}")
+            values.append(value)
+        rows.append({'n': n, 'K': K, 'values': values, 'avg': sum(ts) / reps, 'min': min(ts), 'max': max(ts)})
+        log(f"T1 n={n}: avg {sum(ts)/reps:.4f}")
     return rows
 
 
-def structured_timing():
+def structured_timing(smoke=False):
     out = {}
     for name, fac in (('Path', path_tree), ('Comb', comb_tree),
                       ('Layered 4-ary', lambda n: layered_tree(n, 4))):
         out[name] = []
-        for n in (100, 200, 500, 1000, 2000):
+        for n in ((7,) if smoke else (100, 200, 500, 1000, 2000)):
             t = fac(n)
-            dt, _ = best_of(3, solve_mspit_unu, t, math.ceil(0.3 * n))
-            out[name].append({'n': n, 't': dt})
+            dt, (value, _) = best_of(1 if smoke else 3, solve_mspit_unu, t, math.ceil(0.3 * n))
+            out[name].append({'n': n, 't': dt, 'val': value})
             log(f"S {name} n={n}: {dt:.4f}")
     return out
 
 
 def main():
+    args, output = benchmark_options(OUT)
+    metadata = benchmark_metadata(DEFAULT_METHOD, args.smoke)
     res = {'meta': {'date': '2026-10-17', 'python': sys.version,
                     'platform': platform.platform(), 'processor': platform.processor()}}
-    res['validation'] = validate()
+    res['meta'].update(metadata)
+    res['validation'] = validate(n_trees=2) if args.smoke else validate()
     log('validation', res['validation'])
-    res['T1'] = t1_timing()
-    res['mc'] = mc_timing()
-    res['structured'] = structured_timing()
-    res['edge'] = edge_timing()
-    with open(OUT, 'w') as f:
+    res['T1'] = t1_timing(args.smoke)
+    res['mc'] = mc_timing(args.smoke)
+    res['structured'] = structured_timing(args.smoke)
+    res['edge'] = edge_timing(args.smoke)
+    with open(output, 'x' if args.output or args.tag or args.smoke else 'w') as f:
         json.dump(res, f, indent=1)
-    log('written', OUT)
+    log('written', output)
 
 
 if __name__ == '__main__':
