@@ -1,21 +1,20 @@
 """
-bench_mc.py -- MCSPIT-UNu timing with a controlled threshold (revision of
-Section 5, 2026-10-17).
+bench_mc.py -- (MCSPIT-UN_u) timing with a controlled threshold (Section 5.2).
 
 The threshold is D = F(T,0) + alpha (F(T,n) - F(T,0)), alpha in (0, 1], so
 every instance needs at least one upgrade and alpha sets how much of the
-attainable increase is demanded.  Three families:
-  Random       random-recursive tree of Section 5 (seed 42 + 1000 n + r)
+attainable increase is demanded. Three families:
+  Random       random-recursive tree of Section 5.2 (seed 42 + 1000 n + r)
   Binary-rand  complete binary tree, w ~ U{1..20}, u = w + U{0..10}
   Binary-unit  complete binary tree, w = 1, u = 2; at alpha = 1 every
                non-leaf node must be upgraded, so K* = (n - 1) / 2
-For each instance the doubling solution (Theorem 14) and the one-run
-solution (K = n) are timed (median of REPS runs, including the witness run),
-and the returned set S is checked on the original tree: |S| = K*, the
-recomputed shortest root-leaf distance equals the DP value and is >= D, and
-the DP value at K* - 1 is < D.
+For each instance Algorithm 2 (doubling, Theorem 5) and one DP run at K = n
+are timed (median of REPS runs, including witness recovery), and the returned
+set S is checked on the original tree: |S| <= K*, the recomputed shortest
+root-leaf distance equals the DP value and is >= D, and the DP value at
+K* - 1 is < D.
 
-Writes results/mc-bench-20261017.json and prints a log.
+Writes results/mc-bench-20261017.json by default (or --output / --tag).
 """
 
 import json

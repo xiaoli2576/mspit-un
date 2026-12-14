@@ -1,17 +1,10 @@
 """
-mcspit_un.py  —  MCSPIT-UNu solvers: budget doubling (Algorithm 2, Theorem 14) one DP run at K=n, and binary search.
+mcspit_un.py -- MCSPIT-UNu solvers: budget doubling (Algorithm 2, Theorem 5),
+one DP run at K=n, and earlier binary search.
 
-Problem: Given tree T=(V,E,w) rooted at v1, upgraded weights u(e)>=w(e),
-         and lower bound D on min root-leaf distance, find the MINIMUM
-         number of nodes to upgrade so that min_{leaf t} d(root,t) >= D.
-
-Earlier binary-search solver (solve_mcspit_unu), kept for reference:
-  1. Check feasibility at K=n. If F(T,n) < D, return infeasible.
-  2. Check the early-exit case K=0.
-  3. Binary search over K in [0, n].
-  4. Return the minimum feasible budget k2 and a witness set.
-
-Time complexity: O(n^3 log n).
+Problem (Equation (3)): given rooted tree T=(V,E,w), upgraded weights
+u(e) >= w(e), and threshold D > 0, find the minimum number of nodes to
+upgrade so that every root-to-leaf distance is at least D.
 """
 
 from mspit_un import DEFAULT_METHOD, solve_mspit_unu
@@ -35,23 +28,16 @@ def _shortest_root_leaf_upgraded(tree: Tree):
 
 def solve_mcspit_unu(tree: Tree, D: float):
     """
-    Solve MCSPIT-UNu: minimise |S| subject to min root-leaf distance >= D.
-
-    Returns
-    -------
-    (K_star, opt_value, S)
-      K_star    : minimum number of upgrades needed (or None if infeasible)
-      opt_value : F(T, K_star) when feasible, else None
-      S         : set of node indices to upgrade when feasible, else None
+    Solve MCSPIT-UNu by binary search over K in [0, n] (O(n^2 log n) with
+    the O(nK) DP). Returns (K_star, opt_value, S), or (None, None, None) if
+    infeasible.
     """
     n = tree.n
 
-    # Feasibility check: even upgrading every non-leaf node cannot meet D.
     val_n, S_n = solve_mspit_unu(tree, n)
     if val_n < D:
         return None, None, None
 
-    # Edge case: already feasible with 0 upgrades?
     val0, S0 = solve_mspit_unu(tree, 0)
     if val0 >= D:
         return 0, val0, S0
@@ -68,16 +54,15 @@ def solve_mcspit_unu(tree: Tree, D: float):
             # A feasible budget, including an exact match, may not be minimum.
             k2 = k
 
-    # Final call with k2 (line 18-19)
+    # Recover an optimal witness set at minimum feasible budget k2.
     val, S = solve_mspit_unu(tree, k2)
     return k2, val, S
 
 
 def solve_mcspit_unu_oneshot(tree: Tree, D: float, method=DEFAULT_METHOD):
-    """MCSPIT-UNu from ONE DP run at K=n (root profile F(T,k), all k), plus
-    one run at K* to recover a witness set.  Same output as solve_mcspit_unu.
-    Infeasibility is rejected by an O(n) check first.
-    Time O(n^2) (+ O(n K*)) with the O(nK) DP, vs O(n^2 log n) for bisection."""
+    """MCSPIT-UNu via one DP run at K=n (all F(T,k) in O(n^2) time), plus
+    one run at K* for witness reconstruction. Infeasibility is rejected first
+    in O(n) time."""
     from mspit_un import root_profile
     if _shortest_root_leaf_upgraded(tree) < D:
         return None, None, None
@@ -88,10 +73,9 @@ def solve_mcspit_unu_oneshot(tree: Tree, D: float, method=DEFAULT_METHOD):
 
 
 def solve_mcspit_unu_doubling(tree: Tree, D: float, method=DEFAULT_METHOD):
-    """MCSPIT-UNu by budget doubling: run the DP with K = 1, 2, 4, ... (capped
-    at n) and stop at the first run whose root profile reaches D.  Same output
-    as solve_mcspit_unu.  Time and space O(n max{K*,1}) when feasible; an
-    infeasible instance is rejected by an O(n) check before any DP run."""
+    """MCSPIT-UNu by budget doubling (Algorithm 2, Theorem 5): run Algorithm 1
+    with K = 1, 2, 4, ... (capped at n) until F(T, K) >= D, then reconstruct
+    a witness at K*. Time O(nK*) for K* >= 1, and O(n) when K* = 0 or infeasible."""
     from mspit_un import root_profile
     n = tree.n
     # O(n) infeasibility check: D is reachable iff F(T, n) >= D.

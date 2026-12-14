@@ -1,16 +1,9 @@
 """
-experiments.py  --  Random tree generator and timing harness for MSPIT-UNu.
-
-Generates random trees of various sizes and measures the running time of
-Algorithm 1 (MSPIT-UNu) and Algorithm 2 (MCSPIT-UNu).
+experiments.py -- Tree generators (used by Section 5.2 benchmarks) and an
+earlier timing CLI for solve_mspit_unu and binary-search solve_mcspit_unu.
 
 Usage:
     python experiments.py
-
-Output: tables with n, K/D, avg time over repetitions, and min/max time.
-The default configuration matches the paper table:
-  - MSPIT-UNu: n in {50,100,200,500,1000,2000}, 5 repetitions
-  - MCSPIT-UNu: n in {50,100,200,500,1000,2000}, 3 repetitions
 """
 
 import json
@@ -107,20 +100,7 @@ def layered_tree(n, branching=4):
 
 
 def time_mspit(n_list, K_fraction=0.3, reps=5, seed_base=42):
-    """
-    Benchmark solve_mspit_unu on trees of various sizes.
-
-    Parameters
-    ----------
-    n_list     : list of tree sizes to benchmark
-    K_fraction : budget K as a fraction of n
-    reps       : number of random trees per size
-    seed_base  : base seed for reproducibility
-
-    Returns
-    -------
-    results : list of (n, K, avg_time, min_time, max_time)
-    """
+    """Benchmark solve_mspit_unu; returns [(n, K, avg, min, max), ...]."""
     results = []
     for n in n_list:
         K = max(1, int(n * K_fraction))
@@ -137,20 +117,7 @@ def time_mspit(n_list, K_fraction=0.3, reps=5, seed_base=42):
 
 
 def time_mcspit(n_list, D_fraction=0.7, reps=5, seed_base=42):
-    """
-    Benchmark solve_mcspit_unu on trees of various sizes.
-
-    Parameters
-    ----------
-    n_list     : list of tree sizes to benchmark
-    D_fraction : D as a fraction of the max achievable path length
-    reps       : number of random trees per size
-    seed_base  : base seed for reproducibility
-
-    Returns
-    -------
-    results : list of (n, D, avg_time, min_time, max_time)
-    """
+    """Benchmark binary-search solve_mcspit_unu; returns [(n, D_fraction, avg, min, max), ...]."""
     results = []
     for n in n_list:
         times = []
@@ -231,7 +198,6 @@ def main():
           f"cpu: {platform.processor()}")
     print(f"started: {datetime.now().isoformat(timespec='seconds')}")
 
-    # Tree sizes to benchmark
     sizes_mspit = [50, 100, 200, 500, 1000, 2000]
     sizes_mcspit = [50, 100, 200, 500, 1000, 2000]
 
@@ -247,7 +213,7 @@ def main():
     r3 = time_structured_mspit([100, 200, 500], K_fraction=0.3)
     print_structured_table(r3)
 
-    # ---- archive raw results as JSON (canonical source for paper tables) --
+    # Archive raw results as JSON.
     here = os.path.dirname(os.path.abspath(__file__))
     results_dir = os.path.join(here, "results")
     os.makedirs(results_dir, exist_ok=True)

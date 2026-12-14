@@ -1,13 +1,9 @@
 """
-gen_latex_tables.py -- Generate the two experiment tables of the manuscript
-(LaTeX) from an archived experiments JSON, plus the derived ratio sentence.
+gen_latex_tables.py -- Historical exporter: generates LaTeX tables from an
+archived results/experiments-*.json file to ../revision/generated-exptables.tex.
 
 Usage:
     python gen_latex_tables.py [results/experiments-YYYYMMDD-HHMMSS.json]
-
-Defaults to the newest results/experiments-*.json.  Output goes to
-../revision/generated-exptables.tex.  Every number in the manuscript
-experiment section must be traceable to the JSON named in the output header.
 """
 
 import glob
@@ -49,7 +45,7 @@ def main():
     L.append(f"% Platform: {data['platform']}, Python {data['python']}")
     L.append("% ------------------------------------------------------")
     L.append("")
-    # ---- Table 1: random recursive trees ----
+    # Random-recursive tree table
     L.append(r"\begin{table}[!htbp]")
     L.append(r"\centering")
     L.append(r"\caption{Running time (seconds) of Algorithms~\ref{alg-mspitun} "
@@ -79,7 +75,7 @@ def main():
     L.append(r"\end{tabular}")
     L.append(r"\end{table}")
     L.append("")
-    # ---- Table 2: structured stress tests ----
+    # Structured tree table
     fams = data["structured"]
     ns = [row["n"] for row in fams[0]["rows"]]
     L.append(r"\begin{table}[!htbp]")

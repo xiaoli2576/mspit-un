@@ -1,11 +1,11 @@
 """
-bench_onk.py -- old (v1) vs paper-loop (kk, O(nK^2)) vs size-capped pairs
-(pairs, O(nK)) benchmark, 2026-10-16.  Writes results/onk-bench-20261016.json.
+bench_onk.py -- historical benchmark comparing v1, kk (O(nK^2)), and pairs
+(O(nK)) DP variants plus bisection vs one-shot MCSPIT-UNu.
+Writes results/onk-bench-20261016.json.
 
   T1  : random-recursive trees, n in {50,...,2000}, K=ceil(0.3n), 5 trials,
-        seed 42+1000n+r  (paper Table tab-experiments, Alg. 1 row)
-  T2  : MCSPIT bisection, D=0.7 F(T,n), 3 trials (paper Table, Alg. 2 row)
-        + one-shot MCSPIT (root profile from one run at K=n)
+        seed 42+1000n+r
+  T2  : bisection MCSPIT vs one-shot MCSPIT, D=0.7 F(T,n), 3 trials
   S   : structured families path/comb/star/layered-4 (+ comb-rev: same comb
         with the leaf listed before the spine child in CD(v)), K=ceil(0.3n)
   KS  : K-scaling, fixed n, K in {0.05n,0.1n,0.3n,0.6n,n}
@@ -71,7 +71,7 @@ def main():
                     'processor': platform.processor(), 'cap_s': CAP}}
     sizes = [50, 100, 200, 500, 1000, 2000]
 
-    # ---------------- T1 ----------------
+    # T1: random-recursive MSPIT-UNu
     T1 = {m: [] for m in METHODS}
     dead = set()
     for n in sizes:
@@ -97,7 +97,7 @@ def main():
                 assert all(abs(a - b) < 1e-9 for a, b in
                            zip(T1[m][i]['vals'], T1['pairs'][i]['vals']))
 
-    # ---------------- T2 (MCSPIT) ----------------
+    # T2: MCSPIT-UNu bisection vs one-shot
     T2 = {m: [] for m in METHODS + ('oneshot',)}
     dead = set()
     for n in sizes:
@@ -125,7 +125,7 @@ def main():
                 dead.add(m)
     res['T2'] = T2
 
-    # ---------------- Structured ----------------
+    # Structured families
     fams = [('Path', path_tree), ('Comb', comb_tree), ('Comb-rev', comb_rev_tree),
             ('Star', star_tree), ('Layered 4-ary', lambda n: layered_tree(n, 4))]
     S = {}
@@ -148,7 +148,7 @@ def main():
             assert len({round(v, 9) for v in vals.values()}) == 1, vals
     res['structured'] = S
 
-    # ---------------- K scaling ----------------
+    # K-scaling
     KS = {}
     for label, fac, n in [('Comb-rev n=1000', comb_rev_tree, 1000),
                           ('Comb n=1000', comb_tree, 1000),
@@ -169,7 +169,7 @@ def main():
                     dead.add(m)
     res['Kscaling'] = KS
 
-    # ---------------- slopes ----------------
+    # Log-log slopes
     sl = {}
     for m in METHODS:
         rows = [r for r in T1[m] if r['n'] >= 200]

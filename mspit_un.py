@@ -1,56 +1,29 @@
 """
-mspit_un.py  --  Algorithm 1: Dynamic Programming for MSPIT-UNu.
+mspit_un.py -- Algorithm 1: Dynamic Programming for (MSPIT-UN_u) (Equation (2)).
 
-Problem: Tree T=(V,E,w) rooted at v1, upgraded weights u(e)>=w(e),
-         budget K.  Choose S subset V with |S|<=K to maximize
-           min_{leaf t}  d(v1, t)  under the upgraded weight vector.
+Given rooted tree T=(V,E,w), upgraded weights u(e) >= w(e), and budget K,
+choose S <= V with |S| <= K to maximize min_{leaf t} d(v1, t) under Equation (1):
+upgrading v sets w(e) -> u(e) for every edge leaving v.
 
-Upgrade rule: if v in S, ALL outgoing edges of v get weight u(e).
+Chain closed form (Definition 3, Theorem 1):
+  For chain chi_{v_h} from CA(v_h) = v to v_h with beta edges, edges[0]
+  is CA's outgoing edge (fixed) and interior edges[1:] are sorted by Dw
+  descending, giving delta = [Dw(CA edge), sorted interior Dw]:
+    g(chi, 0, 0) = w_sum
+    g(chi, 0, k) = w_sum + sum(delta[1:k+1])  for 1 <= k <= beta - 1 (beta >= 2)
+    g(chi, 1, k) = w_sum + sum(delta[0:k])    for 1 <= k <= beta
+  Witnesses:
+    V(chi, 0, k) = {v_{i_1}, ..., v_{i_k}}
+    V(chi, 1, k) = {CA, v_{i_1}, ..., v_{i_{k-1}}}
 
---------------------------------------------------------------------
-KEY MODEL (Lemma 1 / abstract chain formulation)
---------------------------------------------------------------------
-Chain chi_{v_h} = path from CA(v_h)=v to v_h.  Let the nodes in
-original order be [v=v_{i_0}, ..., v_h=v_{i_beta}] with edges
-e_{i_1}..e_{i_beta}.  After sorting edges by Dw=u-w DESCENDING
-(Lemma 1 justifies this without loss of generality), the formula is:
-
-  g(chi, eps=0, k) = w_sum + sum(delta[1:k+1])   for 1<=k<=beta,
-                     (skip delta[0]: CA not upgraded, no benefit from top edge)
-                     valid only when beta >= 2  AND  1 <= k <= beta-1
-  g(chi, eps=0, 0) = w_sum
-  g(chi, eps=1, k) = w_sum + sum(delta[0:k])      for 1<=k<=beta
-
-  delta = sorted-descending list of Dw values, indexed 0..beta-1.
-
-  For beta=1: eps=0,k=0 and eps=1,k=1 are the only valid cases.
-  For beta>=2: eps=0 is also valid for k=1..beta-1 (NOT k=beta,
-               because that would require upgrading ALL chain nodes
-               including CA, which is the eps=1 full case).
-
-  Node sets (for reconstruction):
-    V(chi, 0, k) = {v_{i_1}, ..., v_{i_k}}          = original chain
-                                                       positions 1..k
-    V(chi, 1, k) = {v_{i_0}, v_{i_1}, ..., v_{i_{k-1}}} = {CA} + pos 1..k-1
-
---------------------------------------------------------------------
-BUDGET COUNTING  (key subtlety)
---------------------------------------------------------------------
-  |V(T^{q:q}_v)| - |Y cap V(T^{q:q}_v)|
-     = non-leaf nodes in T^{q:q}_v INCLUDING the CA v.
-     = 1 (CA) + (beta-1 intermediates) + (1 if tip non-leaf) + sub(v_hq)
-
-  In f(T^{q:q}_v, eps, k):
-     k1 + k2 = k, eps<=k1<=min(beta, K), 0<=k2<=min(sub(v_hq), K)
-     Note: max k1 = min(beta, K).  The CA is represented by eps (if eps=1
-     the CA IS counted in k1, but the chain formula g handles it correctly
-     by using delta[0..k1-1]).
-
-  In f(T^{1:q}_v, eps, k):
-     k1 + k2 - eps = k, eps<=k1<=min(Nqq, K), eps<=k2<=min(N1qm1, K)
-     where Nqq = |V(T^{q:q}_v)| - |Y cap ...| (includes CA)
-     and   N1qm1 = |V(T^{1:(q-1)}_v)| - |Y cap ...| (includes CA)
-     The -eps avoids double-counting the CA.
+Subtree recurrences (Definition 4, Theorems 2 and 3):
+  B(T') = |V(T')| - |Y cap V(T')| counts non-leaf nodes in T' including CA v.
+  Single branch f(T^{q:q}_v, eps, k) (Theorem 2):
+    k1 + k2 = k, eps <= k1 <= min(beta, K), 0 <= k2 <= min(B(T_{v_hq}), K),
+    where B(T_{v_hq}) includes v_hq itself (CA of its own branches).
+  Combine f(T^{1:q}_v, eps, k) (Theorem 3):
+    k1 + k2 - eps = k, eps <= k1 <= min(B_q, K), eps <= k2 <= min(B_{1:q-1}, K).
+    Subtracting eps avoids double-counting the shared top node v.
 """
 
 from tree import Tree
@@ -58,15 +31,8 @@ from tree import Tree
 NEG_INF = float('-inf')
 
 
-# --------------------------------------------------------------------------
-# Helper: count upgradeable (non-leaf) nodes
-# --------------------------------------------------------------------------
-
 def _nl_subtree(tree, v_h):
-    """
-    Total non-leaf nodes in T_{v_h} (the FULL subtree at v_h),
-    INCLUDING v_h itself.  Returns 0 if v_h is a leaf.
-    """
+    """Total non-leaf nodes B(T_{v_h}) in T_{v_h}, including v_h (0 if leaf)."""
     if tree.is_leaf[v_h]:
         return 0
     count = 1  # v_h itself
@@ -75,22 +41,14 @@ def _nl_subtree(tree, v_h):
         count += (chain.beta - 1)          # intermediate nodes (non-leaf)
         if not tree.is_leaf[vhq]:
             count += _nl_subtree(tree, vhq)  # sub-branching-tree
-        # if vhq is a leaf, it contributes 0 to non-leaf count
     return count
 
 
 def _Nqq(tree, v, q):
-    """
-    |V(T^{q:q}_v)| - |Y cap V(T^{q:q}_v)| = non-leaf nodes in T^{q:q}_v
-    INCLUDING the CA v.
-    """
+    """B(T^{q:q}_v) = non-leaf nodes in T^{q:q}_v, including CA v."""
     v_hq = tree.CD[v][q - 1]
     chain = tree.chains[v_hq]
     beta = chain.beta
-    # CA v: 1 (non-leaf, since v in V* u {v1})
-    # intermediates: beta - 1
-    # tip v_hq: 1 if non-leaf, else 0
-    # subtree below v_hq: nl_subtree(v_hq) - 1 if non-leaf (subtract v_hq itself)
     ca = 1
     intermediates = beta - 1
     tip = 0 if tree.is_leaf[v_hq] else 1
@@ -99,10 +57,7 @@ def _Nqq(tree, v, q):
 
 
 def _N1q(tree, v, q):
-    """
-    |V(T^{1:q}_v)| - |Y cap V(T^{1:q}_v)| = non-leaf nodes in T^{1:q}_v
-    INCLUDING the CA v (counted once, shared across all q branches).
-    """
+    """B(T^{1:q}_v) = non-leaf nodes in T^{1:q}_v, counting CA v once."""
     total = 1  # CA v, counted once
     for i in range(1, q + 1):
         v_hi = tree.CD[v][i - 1]
@@ -116,53 +71,21 @@ def _N1q(tree, v, q):
 
 
 def _nl_sub_only(tree, v_h):
-    """Non-leaf nodes in T_{v_h}, EXCLUDING v_h itself. Used for k2 in fqq."""
+    """Non-leaf nodes in T_{v_h}, excluding v_h itself."""
     return max(0, _nl_subtree(tree, v_h) - 1)
 
 
-# --------------------------------------------------------------------------
-# Build g tables
-# --------------------------------------------------------------------------
-
 def _chain_upgrade_nodes(chain):
-    """
-    Return the ABSTRACT upgrade node sequence for the chain, in the order
-    that corresponds to delta[0], delta[1], ..., delta[beta-1].
+    """Return chain upgrade nodes aligned with delta[0..beta-1] (Theorem 1).
 
-    After Lemma 1 reordering (CA's edge fixed at position 0, intermediates
-    sorted by Dw desc at positions 1..beta-1):
-      - Position 0 owner = CA = edges[0][0]
-      - Position j owner = edges[j][0]  for j = 1..beta-1
-
-    The tip (v_h) is NOT an upgrade node in the g formula; it is handled
-    separately by F_sub.
+    edges[0] is fixed at CA; edges[1:] are interior edges sorted by Dw desc.
+    Tip v_h is handled in T_{v_h}, not in g.
     """
-    # edges[j][0] is the parent node of the j-th edge in the (re)ordered chain.
-    # Position j in the abstract model is "owned" by edges[j][0].
     return [e[0] for e in chain.edges]
 
 
 def _build_g_tables(tree, K):
-    """
-    Compute g(chi_{v_h}, eps, k) for all chains.
-
-    After Lemma 1 reordering (see _build_chain in tree.py):
-      chain.edges[0]   = CA's outgoing edge (FIXED at position 0)
-      chain.edges[1..] = intermediate edges sorted by Dw desc
-
-      delta[0] = Dw(CA's edge)           <- CA's contribution when upgraded
-      delta[1..] = Dw of intermediates sorted desc
-
-    eps=0, k=0:            g = w_sum
-    eps=1, k in [1..beta]: g = w_sum + sum(delta[0:k])   (CA takes delta[0])
-    eps=0, k in [1..beta-1]: g = w_sum + sum(delta[1:k+1])  (skip CA's delta[0])
-      (beta=1 has no valid eps=0, k>=1 case)
-
-    Node sets for upgrade tracking:
-      upgrade_nodes[j] = edges[j][0] = owner of position j in abstract chain
-      V(chi, 1, k) = {upgrade_nodes[0..k-1]} = {CA} + top k-1 intermediates
-      V(chi, 0, k) = {upgrade_nodes[1..k]}   = top k intermediates
-    """
+    """Compute g(chi_{v_h}, eps, k) and V(chi_{v_h}, eps, k) via Theorem 1."""
     g_val = {}   # g_val[v_h][eps][k] -> float
     g_nds = {}   # g_nds[v_h][eps][k] -> frozenset
 
@@ -170,47 +93,30 @@ def _build_g_tables(tree, K):
         beta = chain.beta
         max_k = min(beta, K)
         upg = _chain_upgrade_nodes(chain)
-        # upg[j] = owner of abstract position j (the node to upgrade for delta[j])
-        # upg[0] = CA, upg[1..beta-1] = intermediates in sorted order
 
         g_val[v_h] = {0: {}, 1: {}}
         g_nds[v_h] = {0: {}, 1: {}}
 
-        # eps=0, k=0
         g_val[v_h][0][0] = chain.w_sum
         g_nds[v_h][0][0] = frozenset()
 
         for k in range(1, max_k + 1):
-            # eps=1: CA is upgraded (contributes delta[0]), then top k-1 intermediates
-            # g = w_sum + sum(delta[0:k])
             g_val[v_h][1][k] = chain.w_sum + sum(chain.delta[0:k])
-            # V(chi,1,k) = {upg[0], upg[1], ..., upg[k-1]} = {CA} + top k-1 intermediates
             g_nds[v_h][1][k] = frozenset(upg[j] for j in range(0, k))
 
-            # eps=0: CA NOT upgraded; take top k intermediates (delta[1..k])
-            # only valid for beta >= 2 and k <= beta-1
             if beta >= 2 and k <= beta - 1:
                 g_val[v_h][0][k] = chain.w_sum + sum(chain.delta[1:k + 1])
-                # V(chi,0,k) = {upg[1], ..., upg[k]} = top k intermediates
                 g_nds[v_h][0][k] = frozenset(upg[j] for j in range(1, k + 1))
 
     return g_val, g_nds
 
 
-# --------------------------------------------------------------------------
-# Main DP solver
-# --------------------------------------------------------------------------
-
 def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
     """
-    ORIGINAL (v1) implementation, kept verbatim for comparison
-    (method='v1' in solve_mspit_unu).  Recomputes subtree sizes
-    recursively inside the loops and stores frozensets per DP cell.
+    Earlier DP implementation (method='v1'), kept for comparison.
 
-    Solve MSPIT-UNu.  Returns (optimal_value, S), or
-    (optimal_value, S, tables) when return_tables=True, where tables
-    exposes the internal DP dictionaries for verification / paper-table
-    generation:
+    Returns (optimal_value, S), or (optimal_value, S, tables) when
+    return_tables=True with:
       tables = {'g_val','g_nds','fqq','fqq_N','Fqq','Fqq_N',
                 'f1q','f1q_N','F1q','F1q_N'}
     """
@@ -241,14 +147,12 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
     f1q_N = {}; F1q_N = {}
 
     def F_sub(v_h, k):
-        """F(T_{v_h}, k) -- value at sub-branching-tree v_h.
-        Clamp k to total upgradeable INCLUDING v_h itself."""
+        """F(T_{v_h}, k), clamping k to B(T_{v_h}) (Definition 4)."""
         if tree.is_leaf[v_h]:
             return 0.0  # leaves have no upgradeable nodes
         p = len(tree.CD[v_h])
         if p == 0:
             return 0.0
-        # Total upgradeable in T_{v_h} INCLUDING v_h itself
         n_total = _nl_subtree(tree, v_h)
         k_eff = min(k, n_total)
         return F1q.get((v_h, p, k_eff), NEG_INF)
@@ -280,9 +184,8 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
 
             nsub = _nl_subtree(tree, v_hq)  # sub-tree budget for tip v_hq (incl v_hq itself)
 
-            # -------- f(T^{q:q}_v, eps, k) and F(T^{q:q}_v, k) --------
-            # k1 + k2 = k, eps <= k1 <= min(beta, K), 0 <= k2 <= min(nsub, K)
-            # nsub = nl_subtree(v_hq) includes v_hq itself (can be upgraded as CA of its branches)
+            # Single branch: f(T^{q:q}_v, eps, k) and F(T^{q:q}_v, k) (Theorem 2).
+            # k1 + k2 = k, eps <= k1 <= min(beta, K), 0 <= k2 <= min(nsub, K).
             for k in range(0, max_k_T1q + 1):
                 for eps in (0, 1):
                     if k == 0 and eps == 1:
@@ -300,7 +203,6 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
                         Fqq_N[(v, q, 0)] = nd
                         continue
 
-                    # k >= 1
                     best = NEG_INF
                     best_nd = frozenset()
                     for k1 in range(eps, min(max_k_chain, k) + 1):
@@ -331,13 +233,12 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
                         Fqq[(v, q, k)] = v0
                         Fqq_N[(v, q, k)] = fqq_N.get((v, q, 0, k), frozenset())
 
-            # -------- f(T^{1:q}_v, eps, k) and F(T^{1:q}_v, k) --------
+            # Combine branches: f(T^{1:q}_v, eps, k) and F(T^{1:q}_v, k) (Theorem 3).
             for k in range(0, max_k_T1q + 1):
                 for eps in (0, 1):
                     if k == 0 and eps == 1:
                         continue
 
-                    # q=1: T^{1:1} = T^{1:1}_v, same as fqq
                     if q == 1:
                         val = fqq.get((v, 1, eps, k), NEG_INF)
                         nd  = fqq_N.get((v, 1, eps, k), frozenset())
@@ -348,7 +249,6 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
                             F1q_N[(v, 1, 0)] = nd
                         continue
 
-                    # q >= 2, k=0
                     if k == 0:
                         vqq = fqq.get((v, q, 0, 0), NEG_INF)
                         v1qm1 = f1q.get((v, q - 1, 0, 0), NEG_INF)
@@ -359,10 +259,7 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
                         F1q_N[(v, q, 0)] = frozenset()
                         continue
 
-                    # q >= 2, k >= 1
-                    # k1 + k2 - eps = k  =>  k2 = k - k1 + eps
-                    # eps <= k1 <= min(Nqq, K)
-                    # eps <= k2 <= min(N1(q-1), K)
+                    # k1 + k2 - eps = k => k2 = k - k1 + eps
                     n1qm1 = _N1q(tree, v, q - 1)  # includes CA
 
                     best = NEG_INF
@@ -377,7 +274,6 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
                         if fval_qq == NEG_INF:
                             continue
 
-                        # f(T^{1:q-1}_v, eps, k2)
                         if k2 == 0:
                             fval_1qm1 = f1q.get((v, q - 1, 0, 0), NEG_INF)
                             nd_1qm1 = f1q_N.get((v, q - 1, 0, 0), frozenset())
@@ -388,8 +284,6 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
                         if fval_1qm1 == NEG_INF:
                             continue
 
-                        # Objective: min over branches (the shortest root-leaf
-                        # path across the whole subtree is the min across branches)
                         comb = min(fval_qq, fval_1qm1)
                         if comb > best:
                             best = comb
@@ -409,7 +303,6 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
                         F1q[(v, q, k)] = v0
                         F1q_N[(v, q, k)] = f1q_N.get((v, q, 0, k), frozenset())
 
-    # Extract answer
     root = tree.root
     p_root = len(tree.CD[root])
     if p_root == 0:
@@ -432,28 +325,15 @@ def _solve_mspit_unu_v1(tree: Tree, K: int, return_tables=False):
     return opt, S
 
 
-# ==========================================================================
-# v2 implementation (2026-10-16): O(nK) time via size-capped pair loops.
-#
-#   method='pairs' : every recursion enumerates only FEASIBLE PAIRS
-#                    (k1,k2), each index capped by min(#non-leaf nodes of its
-#                    part, K), and writes into result[k1+k2(-eps)].
-#                    Merge cost per (v,q) = O(min(B_q,K) * min(B_{1:q-1},K));
-#                    total O(nK) by the capped tree-knapsack charging lemma
-#                    (see revision/complexity-onk-20261016.md).
-#   method='kk'    : same data structures, but the merge uses the paper's
-#                    literal loop "for k, for k1 in [eps, min(B_q,K)]", i.e.
-#                    O(min(B_{1:q},K) * min(B_q,K)) per (v,q) -> O(nK^2).
-#                    Isolates the algorithmic gain from implementation gains.
-#   method='linear': pairs single-branch step, two-pointer branch merge in
-#                    O(LA+LB) for contiguous, non-decreasing finite tables.
-#   method='v1'    : the original implementation (_solve_mspit_unu_v1).
+# Algorithm 1 DP variants (O(nK) time via size-capped loops or linear merge):
+#   method='pairs'  : size-capped feasible-pair loops (k1, k2) in O(nK) time.
+#   method='linear' : pairs single-branch step + O(K) two-pointer merge
+#                     (Theorem 4 proof) in O(nK) time.
+#   method='kk'     : O(nK^2) loop over k and k1.
+#   method='v1'     : earlier dictionary-based DP (_solve_mspit_unu_v1).
 #
 # All v2 methods precompute subtree sizes once (O(n)), build g by prefix
-# sums (O(sum beta)), and store an O(1) back-pointer per DP cell; the optimal
-# set is recovered by one top-down traceback (O(n)).  Values are exact-k,
-# identical to v1 cell by cell (ties may select a different optimal set).
-# ==========================================================================
+# sums, and recover the upgrade set via O(1) back-pointers in O(n) time.
 
 import os
 
@@ -463,10 +343,10 @@ if DEFAULT_METHOD not in ('pairs', 'kk', 'linear'):
 
 
 def solve_mspit_unu(tree: Tree, K: int, return_tables=False, method=None):
-    """Solve MSPIT-UNu. Returns (optimal_value, S) or (opt, S, tables).
+    """Solve (MSPIT-UN_u) via Algorithm 1. Returns (opt_value, S) or (opt, S, tables).
 
-    method in {'pairs' (default, O(nK)), 'linear' (two-pointer merge),
-               'kk' (O(nK^2)), 'v1' (original)}.
+    method in {'pairs' (default, O(nK)), 'linear' (Theorem 4 two-pointer merge),
+               'kk' (O(nK^2)), 'v1' (earlier implementation)}.
     """
     if method is None:
         method = DEFAULT_METHOD
@@ -507,7 +387,7 @@ def _solve_v2(tree, K, return_tables, pairs, profile=False, *, linear=False):
             beta = ch.beta
             d = ch.delta
             ws = ch.w_sum
-            # ---- g(chi, eps, k) by prefix sums (Theorem chain) ----
+            # Theorem 1 / Definition 3: g(chi, eps, k) by prefix sums.
             m0 = min(beta - 1, Kc)
             m1 = min(beta, Kc)
             g0 = [ws]
@@ -531,7 +411,7 @@ def _solve_v2(tree, K, return_tables, pairs, profile=False, *, linear=False):
             LS = len(subF)
             f0 = [INF] * LQ; f1 = [INF] * LQ
             a0 = [-1] * LQ;  a1 = [-1] * LQ
-            # ---- single branch: f(T^{q:q}_v, eps, k) ----
+            # Theorem 2: single branch f(T^{q:q}_v, eps, k).
             for g, f, a, eps in ((g0, f0, a0, 0), (g1, f1, a1, 1)):
                 Lg = len(g)
                 if pairs or linear:
@@ -556,7 +436,7 @@ def _solve_v2(tree, K, return_tables, pairs, profile=False, *, linear=False):
                                 if val > f[kk]:
                                     f[kk] = val
                                     a[kk] = k1
-            # ---- merge: f(T^{1:q}_v, eps, k), k1+k2-eps=k ----
+            # Theorem 3: merge f(T^{1:q}_v, eps, k) with k1 + k2 - eps = k.
             if q == 1:
                 n0, n1, b0, b1 = f0, f1, None, None
                 Bnew = Bq
@@ -581,9 +461,8 @@ def _solve_v2(tree, K, return_tables, pairs, profile=False, *, linear=False):
                         i = j = kk = eps
                         R[kk] = min(A[i], Bt[j])
                         ar[kk] = i
-                        # A[i-1] <= Bt[j] and Bt[j-1] <= A[i] make
-                        # (i,j) optimal on its diagonal. Advance the smaller
-                        # side; a forced move at a cap preserves saturation.
+                        # Theorem 4 proof: A[i-1] <= Bt[j] and Bt[j-1] <= A[i] keep
+                        # (i, j) balanced on its diagonal; advance the smaller side.
                         while kk + 1 < LR:
                             can_i = i < hiA
                             can_j = j < hiB

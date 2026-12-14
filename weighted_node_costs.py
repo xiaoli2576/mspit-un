@@ -9,8 +9,8 @@ Self-contained (does not import or modify the unit-cost code).  Model:
 Weighted sum-Hamming:
   MAX   : max_{S: c(S)<=B}  min_leaf d_S(root, leaf)
   MINC  : min_{S: d_S >= T} c(S)
-Node-l1 (Section 2 of the note): x_v in [0,1], edge e in A(v) gets w+Delta*x_v,
-  cost sum c_v x_v  -> an LP (solved with scipy for checking only).
+Node-l1: x_v in [0,1], edge e in A(v) gets w + Delta*x_v,
+  cost sum c_v x_v (LP solved with scipy).
 
 Algorithms here:
   dp_max_budget    : F_v(b), O(nB) via monotone (max,min)-convolution
@@ -27,7 +27,7 @@ import random
 INF = float('inf')
 
 
-# ---------------------------------------------------------------- instances
+# Instances
 def random_instance(n, rng, cmax=6, wmax=6, dmax=8, homogeneous=False):
     children = [[] for _ in range(n)]
     for v in range(1, n):
@@ -59,7 +59,7 @@ def height(ch, v=0):
     return 0 if not ch[v] else 1 + max(height(ch, c) for c, _, _ in ch[v])
 
 
-# ---------------------------------------------------------------- brute force
+# Brute force
 def brute_max(ch, cost, B):
     best, bestS = -INF, None
     I = internal(ch)
@@ -83,10 +83,10 @@ def brute_mincost(ch, cost, T):
     return best
 
 
-# ---------------------------------------------------------------- budget DP
+# Budget DP
 def maxmin_conv(h1, h2):
     """H(b) = max_{b1+b2<=b} min(h1(b1), h2(b2)) for nondecreasing arrays of
-    equal length L.  O(L) via the inverse (min-budget) functions:
+    equal length L.  O(L log L) via sorting values and inverse functions:
     H(b) = max{t : g1(t)+g2(t) <= b}, g_i(t) = min{b : h_i(b) >= t}."""
     L = len(h1)
     vals = sorted(set(h1) | set(h2))
@@ -114,7 +114,6 @@ def dp_max_budget(ch, cost, B):
         if not ch[v]:
             return [0] * (B + 1)
         sub = [(F(c), w, u) for c, w, u in ch[v]]
-        # case v not upgraded
         acc0 = None
         acc1 = None
         for f, w, u in sub:
@@ -132,7 +131,7 @@ def dp_max_budget(ch, cost, B):
     return F(0)
 
 
-# ---------------------------------------------------------------- value DP
+# Value DP
 def dp_min_cost_table(ch, cost, Tmax):
     """G[t] for t=0..Tmax: min cost so that every root-leaf distance >= t."""
     def G(v):
@@ -149,7 +148,7 @@ def dp_min_cost_table(ch, cost, Tmax):
     return G(0)
 
 
-# ---------------------------------------------------------------- FPTAS (max)
+# FPTAS (max)
 def _threshold_min_cost(ch, cost, X):
     """min cost of S s.t. every root-leaf path has an edge of weight >= X."""
     def C(v):
@@ -210,7 +209,7 @@ def fptas_max(ch, cost, B, eps):
     return S
 
 
-# ---------------------------------------------------------------- FPTAS (min cost)
+# FPTAS (min cost)
 def fptas_mincost(ch, cost, T, eps):
     """Return S with value(S) >= T and c(S) <= (1+eps) OPT (None if infeasible)."""
     n = len(ch)
@@ -302,7 +301,7 @@ def fptas_mincost(ch, cost, T, eps):
     return bestS
 
 
-# ---------------------------------------------------------------- node-l1 LP
+# Node-l1 LP
 def l1_lp_max(ch, cost, B):
     from scipy.optimize import linprog
     I = internal(ch)
@@ -334,7 +333,8 @@ def l1_lp_max(ch, cost, B):
 
 def l1_split_edge_lp_max(ch, cost, B):
     """Homogeneous case: split v -> v' with interior edge (0, delta_v),
-    cost per unit c_v/delta_v (ZhangQ20 edge-l1 model), solved as an LP."""
+    cost per unit c_v/delta_v (weighted-l1 edge model of Zhang et al., 2021),
+    solved as an LP."""
     from scipy.optimize import linprog
     I = [v for v in internal(ch) if ch[v][0][2] - ch[v][0][1] > 0]
     idx = {v: i for i, v in enumerate(I)}
@@ -362,7 +362,7 @@ def l1_split_edge_lp_max(ch, cost, B):
     return -res.fun
 
 
-# ---------------------------------------------------------------- tests
+# Checks
 def main():
     rng = random.Random(20261016)
     stats = dict(max_dp=0, max_conv_naive=0, mincost=0, fptas_max=0,

@@ -1,23 +1,16 @@
 """
-paper_tables.py -- Verify and generate the worked-example tables of the paper.
+paper_tables.py -- Verify DP cells for the worked example (Figure 1, Table 1,
+Section 5.1) and export auxiliary JSON/LaTeX tables.
 
-For the 10-node worked example (Appendix A) this script:
-
-  1. Runs the DP (solve_mspit_unu with return_tables=True) and extracts every
-     table cell g(chi, eps, k) and f(T^{a:q}_v, eps, k) with its witness set.
-  2. Independently verifies EVERY cell by brute-force enumeration over all
-     feasible upgrade sets of the corresponding substructure (the brute force
-     shares no code with the DP recursion).
-  3. Verifies that each DP witness set actually achieves the cell value by
-     direct simulation on the original tree.
-  4. Writes machine-readable JSON to  results/example_tables.json.
-  5. Emits LaTeX sources for the two appendix tables (tab-g, tab-f) to
+  1. Runs Algorithm 1 (return_tables=True) and extracts every cell
+     g(chi, eps, k) and f(T^{a:q}_v, eps, k) with its witness set.
+  2. Verifies each cell against independent brute-force enumeration.
+  3. Verifies each DP witness set directly on the input tree.
+  4. Auxiliary CLI also writes results/example_tables.json and
      ../revision/generated-tables.tex.
 
-Branch ordering: the CD orderings are the ones produced by tree.py
-(ascending node index), i.e.
-    CD(v1) = (v2, v6, v7),  CD(v2) = (v3, v4),  CD(v7) = (v8, v10).
-The manuscript must state this ordering explicitly next to the tables.
+Branch ordering follows tree.py (ascending node index):
+  CD(v1) = (v2, v6, v7), CD(v2) = (v3, v4), CD(v7) = (v8, v10).
 
 Exit code 0 iff every cell passes both verifications.
 """
@@ -47,10 +40,6 @@ def vname(i):
 def vset_names(S):
     return "{" + ",".join(vname(v) for v in sorted(S)) + "}"
 
-
-# ---------------------------------------------------------------------------
-# Independent simulation: path lengths under an upgrade set
-# ---------------------------------------------------------------------------
 
 def upgraded_len(tree, top, leaf, S):
     """Length of the path top -> leaf when every node in S is upgraded.
@@ -119,10 +108,6 @@ def brute_g(tree, chain, eps, k):
     return best, best_S
 
 
-# ---------------------------------------------------------------------------
-# Cell enumeration
-# ---------------------------------------------------------------------------
-
 def nonleaf_count(tree, nodes, v):
     return sum(1 for u in nodes if not tree.is_leaf[u])
 
@@ -134,7 +119,7 @@ def collect_cells(tree, K):
     g_rows, f_rows = [], []
     failures = []
 
-    # ---- g rows: grouped by branching node (v1 first, then bottom-up CDs) --
+    # g rows grouped by branching node (v1 first, then bottom-up CDs)
     order_branching = [tree.root] + sorted(
         (v for v in tree.branching if v != tree.root))
     # full-range g table (independent of K): recompute with K = n
@@ -167,7 +152,7 @@ def collect_cells(tree, K):
                     "ok": ok_val and ok_wit,
                 })
 
-    # ---- f rows: per branching node (bottom-up), pieces T^{q:q} then T^{1:q}
+    # f rows per branching node (bottom-up), pieces T^{q:q} then T^{1:q}
     dp_order = sorted(tree.branching, key=lambda v: tree.layer[v],
                       reverse=True)
     for vb in dp_order:
@@ -192,9 +177,8 @@ def collect_cells(tree, K):
                     [(1, k) for k in range(1, kmax + 1)]
 
             def cell(eps, k):
-                """Definition 7/8 use at-most-k semantics: if the DP stores
-                no exact-k entry (the piece cannot absorb the full budget at
-                this eps), the value is that of the largest feasible smaller
+                """Definition 4 uses at-most-k semantics: if no exact-k entry
+                is stored, take the value from the largest feasible smaller
                 budget."""
                 best_v, best_n = NEG_INF, set()
                 kk = k
@@ -237,10 +221,6 @@ def collect_cells(tree, K):
     return opt, S_opt, g_rows, f_rows, failures
 
 
-# ---------------------------------------------------------------------------
-# LaTeX emission
-# ---------------------------------------------------------------------------
-
 def _fmt_num(x):
     return f"{int(x)}" if abs(x - round(x)) < 1e-9 else f"{x:g}"
 
@@ -262,7 +242,6 @@ def emit_latex(g_rows, f_rows):
     lines.append("%               CD(v7)=(v8,v10).")
     lines.append("% ------------------------------------------------------")
     lines.append("")
-    # ---- tab-g ----
     lines.append(r"\begin{table}[!htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Chain $g$-values for Example~\ref{ex-worked}.}")
@@ -281,7 +260,6 @@ def emit_latex(g_rows, f_rows):
     lines.append(r"\end{tabular}")
     lines.append(r"\end{table}")
     lines.append("")
-    # ---- tab-f ----
     lines.append(r"\begin{table}[!htbp]")
     lines.append(r"\centering")
     lines.append(r"\caption{Subtree $f$-values for Example~\ref{ex-worked}. "
@@ -311,8 +289,6 @@ def emit_latex(g_rows, f_rows):
     lines.append(r"\end{table}")
     return "\n".join(lines) + "\n"
 
-
-# ---------------------------------------------------------------------------
 
 def main():
     tree = build_example1()

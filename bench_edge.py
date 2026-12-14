@@ -1,19 +1,19 @@
 """
-bench_edge.py -- edge-model comparison, budget doubling for MCSPIT-UNu, and
-brute-force validation (v1.2.0 manuscript, Section 5).
+bench_edge.py -- edge-model comparison, budget doubling for (MCSPIT-UN_u),
+and brute-force validation (Section 5.2).
 
 1. Validation on small random trees (n <= 12), every budget K:
-     node model:  Algorithm 1 == brute force
-     edge model:  Lei et al. DP == Algorithm 1 on the
-                  subdivided tree of Proposition 2 == brute force
-     MCSPIT-UNu:  doubling == one-run == brute-force K*
-2. Timing of the unit-Hamming edge problem: the O(NK^2) DP of Lei et al.
-   (Optim. Lett. 17:453-469, 2023, eqs. (4)-(5), every split k1+k2=k scanned)
-   and Algorithm 1 on the tree of Proposition 2.
-3. Timing of MCSPIT-UNu by doubling vs the one-run solution, on the
-   random-recursive instances of the T2 experiment.
+     node model:     Algorithm 1 == brute force
+     edge model:     Lei et al. DP == Algorithm 1 on the subdivided tree
+                     of Proposition 7 == brute force
+     (MCSPIT-UN_u):  Algorithm 2 (doubling) == one-run == brute-force K*
+2. Timing of the unit-Hamming edge problem (Table 3): the O(nK^2) DP of
+   Lei et al. (Optim. Lett. 17:453-469, 2023) vs Algorithm 1 on the
+   subdivided tree of Proposition 7 (Corollary 10).
+3. Timing of (MCSPIT-UN_u) by doubling (Algorithm 2) vs one-run at K=n,
+   plus Table 2 node-model timings (random-recursive and deterministic trees).
 
-Writes results/edge-bench-20261017.json and prints a log.
+Writes results/edge-bench-20261017.json by default (or --output / --tag).
 """
 
 import json
@@ -66,11 +66,11 @@ def postorder(tree):
 
 
 def lei_edge_dp(tree, K):
-    """Max-min DP of Lei et al. for the unit-Hamming edge problem.
+    """Max-min DP of Lei et al. (2023) for the unit-Hamming edge problem.
 
-    Branch table:  b(k) = max{w(e) + F_c(k), u(e) + F_c(k-1)}       (eq. 5)
-    Merge:         f(k) = max_{k1+k2=k} min{f_prev(k1), b(k2)}       (eq. 4)
-    Every split with k <= K is scanned (O(NK^2), as in the paper).
+    Branch table:  b(k) = max{w(e) + F_c(k), u(e) + F_c(k-1)}  (Lei et al. eq. 5)
+    Merge:         f(k) = max_{k1+k2=k} min{f_prev(k1), b(k2)}  (Lei et al. eq. 4)
+    Every split with k <= K is scanned in O(nK^2) time.
     """
     F = {}
     for v in postorder(tree):
@@ -108,7 +108,7 @@ def lei_edge_dp(tree, K):
 
 
 def subdivide(tree):
-    """Proposition 2: put a node z_e on every edge e=(p,c), with
+    """Proposition 7: subdivide every edge e=(p,c) with node z_e, setting
     w'(p,z_e)=u'(p,z_e)=w(e), w'(z_e,c)=0 and u'(z_e,c)=u(e)-w(e)."""
     n = tree.n
     m = n + (n - 1)

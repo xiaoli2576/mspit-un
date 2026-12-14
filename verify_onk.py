@@ -1,5 +1,5 @@
 """
-verify_onk.py -- correctness check for the O(nK) implementation (2026-10-16).
+verify_onk.py -- correctness check for the O(nK) implementation.
 
   1. >=1000 random small trees (random-recursive + subdivided "chainy" trees,
      random weights incl. Dw=0 ties, K uniform in [0, n+1]):
@@ -65,7 +65,7 @@ def main():
                     print(f"SET FAIL {m} t={t} n={n} K={K} S={S}")
     print(f"[brute] trials={trials}  value-fails={fails}  set-fails={setfails}")
 
-    # ---- cell-by-cell tables vs v1 ----
+    # Cell-by-cell tables vs v1
     cell_fail = 0; cells = 0
     for t in range(200):
         n = rng.randint(12, 60)
@@ -93,7 +93,8 @@ def main():
     print(f"[tables] trees=200 cells compared={cells} mismatches={cell_fail}")
     ok = not any(fails.values()) and not any(setfails.values()) and cell_fail == 0
     print("ALL OK" if ok else "FAILURES PRESENT")
+    return 0 if ok else 1
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
